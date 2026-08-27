@@ -1,15 +1,9 @@
 name: Status check
 
+# Disabled: status is now Cloudflare Worker cron (every minute).
+# Keep file for manual fallback only.
 on:
-  schedule:
-    # Explicit minutes — GitHub often never registers */5 on a brand-new repo.
-    - cron: "0,5,10,15,20,25,30,35,40,45,50,55 * * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "bot.py"
-      - ".github/workflows/status.yml"
 
 permissions:
   contents: read
