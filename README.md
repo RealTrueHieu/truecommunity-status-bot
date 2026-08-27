@@ -2,18 +2,33 @@
 
 Tự check **Windows VPS** + [truehieu.pro](https://truehieu.pro), rồi sửa tin ghim `#📡│vps-status`.
 
-Cron GitHub Actions chạy **mỗi 5 phút**. Không cần vào repo để bật tay.
+**Không nhét bot vào frontend web.** Token Discord sẽ lộ. Dùng **Cloudflare Worker + Cron** (tối thiểu **1 phút**).
 
-## Làm 1 lần rồi quên
+## Cloudflare Worker (nên dùng)
 
-Mở [Settings → Secrets and variables → Actions](https://github.com/RealTrueHieu/truecommunity-status-bot/settings/secrets/actions) → **New repository secret**:
+1. Cài [Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/): `npm i -g wrangler`
+2. Login: `npx wrangler login`
+3. Trong folder repo này:
 
-| Name | Value |
-|---|---|
-| `DISCORD_BOT_TOKEN` | token bot TrueSecurity (reset token cũ đã lộ) |
-| `DISCORD_CHANNEL_ID` | `1542359809058283573` |
-| `DISCORD_MESSAGE_ID` | `1542362355956977746` |
+```bash
+npx wrangler secret put DISCORD_BOT_TOKEN
+# dán token TrueSecurity mới — không commit vào git
 
-Xong. GitHub tự chạy. Lần đầu có thể trễ 5–15 phút. Muốn check ngay: [Actions → Status check → Run workflow](https://github.com/RealTrueHieu/truecommunity-status-bot/actions/workflows/status.yml).
+npx wrangler deploy
+```
 
-Repo **public** nên không tính phút Actions. Mỗi lần chạy ~30 giây rồi tắt — không dính trần 6h.
+Cron `* * * * *` = **mỗi phút** (sàn Cloudflare). Muốn 5 phút: sửa `wrangler.toml` thành `*/5 * * * *` rồi `wrangler deploy` lại.
+
+Test tay:
+
+```bash
+curl https://truecommunity-status.<subdomain>.workers.dev/run
+```
+
+(Tuỳ chọn) `npx wrangler secret put CRON_SECRET` — lúc đó `/run` cần header `Authorization: Bearer ...`.
+
+Có thể gắn custom domain `status.truehieu.pro` trên Worker. **Không** nhúng script này vào trang chủ truehieu.pro.
+
+## GitHub Actions (dự phòng)
+
+Vẫn còn workflow 5 phút. Cron GitHub trên repo mới hay trễ / không chạy. Nếu đã dùng Cloudflare thì có thể tắt Actions: repo → Actions → Status check → Disable.

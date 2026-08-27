@@ -1,0 +1,12 @@
+name = "truecommunity-status"
+main = "worker.js"
+compatibility_date = "2026-08-27"
+
+# Cloudflare Cron minimum is 1 minute (not 5 seconds).
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+DISCORD_CHANNEL_ID = "1542359809058283573"
+DISCORD_MESSAGE_ID = "1542362355956977746"
+WEBSITE_URL = "https://truehieu.pro"
